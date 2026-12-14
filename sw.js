@@ -19,5 +19,10 @@ async function page(req){
 }
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);
+  if(u.origin===location.origin&&/\/voice_\w+\.bin$/.test(u.pathname)){e.respondWith((async()=>{
+    const c=await caches.open(C),hit=await c.match(e.request.url);if(hit)return hit;
+    const r=await fetch(e.request);
+    if(r.ok){for(const k of await c.keys())if(new URL(k.url).pathname===u.pathname)await c.delete(k);await c.put(e.request.url,r.clone());}
+    return r;})());return;}
   if(e.request.mode==='navigate'&&u.origin===location.origin)e.respondWith(page(e.request));
 });
